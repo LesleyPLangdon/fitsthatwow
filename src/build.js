@@ -79,7 +79,7 @@ if (!preview) {
   await page('404.html', notFoundPage(context('/')));
   const urls = ['/', ...colorings.map(({ p }) => coloringPath(p))];
   await page('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${site.url}${u}</loc></url>`).join('')}</urlset>\n`);
-  await page('.htaccess', 'DirectoryIndex index.html\nErrorDocument 404 /404.html\n'); // for Apache hosts such as Bluehost
+  await cp(path.join(root, 'src/htaccess'), path.join(out, '.htaccess')); // for Apache hosts such as Bluehost
   await page('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
 }
 console.log(`Built ${path.relative(root, out)}/ with ${books.length} books`);

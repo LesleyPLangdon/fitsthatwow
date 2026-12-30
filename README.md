@@ -34,7 +34,9 @@ Publish only after Lesley approves.
 1. Run `npm ci && npm test`. This leaves the finished site in `dist/`.
 2. Zip the contents of `dist/`, including the hidden `.htaccess` file.
 3. In Bluehost's File Manager, open the site's folder (usually `public_html`), upload the zip and extract it there, so that `index.html` sits directly in that folder.
-4. Turn on the SSL certificate and Force HTTPS for `fitsthatwow.com`, and redirect `www.fitsthatwow.com` to it.
+4. Delete the uploaded zip from the server.
+
+The SSL certificate must be on before you upload. The `.htaccess` file sends `http` and `www` visitors to https://fitsthatwow.com.
 
 ## Files
 
