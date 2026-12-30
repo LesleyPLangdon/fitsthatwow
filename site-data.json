@@ -1,0 +1,95 @@
+{
+  "site": {
+    "url": "https://fitsthatwow.com",
+    "title": "Fits That Wow! | Fashion Coloring Book by Lesley Langdon",
+    "description": "Peek inside the fashion coloring and activity book, play a sample round and color a page online.",
+    "author": "Lesley Langdon",
+    "year": 2026,
+    "intro": "A magical forest. A pop star tour. A royal masquerade. Pick your colors, add your own details and decide which outfit takes the crown."
+  },
+  "books": [
+    {
+      "id": "original",
+      "title": "Fits That Wow!",
+      "edition": null,
+      "subtitle": "Fashion Coloring & Activity Book",
+      "trim": [
+        8.5,
+        11
+      ],
+      "amazonUrl": null,
+      "cover": {
+        "src": "/original/cover.webp",
+        "alt": "Fits That Wow! cover with three contestants on a winners’ podium",
+        "width": 1000,
+        "height": 1294
+      },
+      "tagline": "Find it. Color it. Rate the fit!",
+      "description": "Search an enchanted forest for six hidden objects, then meet three contestants dressed for the theme. Will a pair of wings, a leafy gown or a lantern win your vote? Play all 18 rounds and choose your grand champion.",
+      "highlights": [
+        "18 themes",
+        "54 looks",
+        "108 hidden objects"
+      ],
+      "facts": [
+        "8.5 × 11 inches, 80 pages",
+        "Six hidden objects per theme and three outfits to rate",
+        "Fashion Hall of Fame and a design-your-own-fit activity"
+      ],
+      "preview": {
+        "button": "Try Enchanted Forest",
+        "intro": "This is a complete sample round. Tap any page to see it larger.",
+        "sets": [
+          {
+            "theme": "Enchanted Forest",
+            "prompt": "Can you spot six details from the outfits in the forest?",
+            "images": [
+              {
+                "src": "/original/forest-scene.webp",
+                "page": 6,
+                "alt": "Enchanted Forest search scene with trees, mushrooms and a winding path",
+                "width": 900,
+                "height": 1165,
+                "caption": "Search scene"
+              },
+              {
+                "src": "/original/forest-1.webp",
+                "page": 7,
+                "alt": "A winged contestant in a layered fairy dress and flower crown",
+                "width": 900,
+                "height": 1165,
+                "caption": "Fit 1"
+              },
+              {
+                "src": "/original/forest-2.webp",
+                "page": 8,
+                "alt": "A contestant with a leafy gown, branching headpiece and staff",
+                "width": 900,
+                "height": 1165,
+                "caption": "Fit 2"
+              },
+              {
+                "src": "/original/forest-3.webp",
+                "page": 9,
+                "alt": "A forest explorer in a feathered hat carrying a lantern",
+                "width": 900,
+                "height": 1165,
+                "caption": "Fit 3"
+              }
+            ]
+          }
+        ]
+      },
+      "coloring": [
+        {
+          "slug": "pop-star",
+          "title": "Pop Star Tour",
+          "src": "/original/pop-star.webp",
+          "width": 900,
+          "height": 1165,
+          "alt": "A pop star singing in a sequin jacket, ruffled skirt and patterned leggings"
+        }
+      ]
+    }
+  ]
+}

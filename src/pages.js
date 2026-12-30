@@ -1,0 +1,228 @@
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// One book reads as "Meet the book", several as "Compare the books".
+const booksTitle = (c) => (c.books.length > 1 ? 'Compare the books' : 'Meet the book');
+const fullName = (b) => (b.edition ? `${b.title} ${b.edition}` : b.title);
+const shortName = (b) => b.edition ?? b.title;
+const star = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z"/></svg>';
+
+function layout(c, { title, description, path, body, script = '/assets/zoom.js' }) {
+  const { site, url } = c;
+  const canonical = path ? `
+<link rel="canonical" href="${site.url}${path}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${site.url}${path}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:image" content="${site.url}/assets/social-cover.jpg">
+<meta property="og:image:alt" content="${esc(c.books[0].cover.alt)}">
+<meta name="twitter:card" content="summary_large_image">` : '';
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">${c.preview ? '\n<meta name="claude:search" content="Preview of a book website for fashion coloring books. Open sample pages full screen and color a page online. Plum, magenta and gold like the covers.">' : ''}${c.preview || !path ? '\n<meta name="robots" content="noindex">' : ''}${canonical}
+<meta name="theme-color" content="#32094E">
+<link rel="icon" href="${url('/assets/favicon.svg')}" type="image/svg+xml">
+<link rel="stylesheet" href="${url('/assets/site.css')}">
+<script src="${url(script)}" defer></script>
+</head>
+<body>
+${body}
+<footer class="band footer">
+  <nav aria-label="Footer">
+    <a href="${url('/#books')}">${booksTitle(c)}</a>
+    <a href="${url('/#peek')}">Peek inside</a>
+    ${c.books.some((b) => b.coloring.length) ? `<a href="${url('/#color')}">Color online</a>` : ''}
+  </nav>
+  <p>© ${site.year} ${esc(site.author)}. All rights reserved.</p>
+</footer>
+</body>
+</html>
+`;
+}
+
+// A plain link to the full image, so it still works without JavaScript.
+function zoomable(c, img, { group, caption, sizes }) {
+  return `<a class="page" href="${c.url(img.src)}" data-zoom="${esc(group)}" data-caption="${esc(caption)}" data-w="${img.width}" data-h="${img.height}">
+        <img src="${c.url(img.src)}" srcset="${c.srcset(img)}" sizes="${sizes}" width="${img.width}" height="${img.height}" alt="${esc(img.alt)}" loading="lazy" decoding="async">
+        <span class="sr">Open larger</span>
+      </a>`;
+}
+
+const coverImg = (c, b, sizes, attrs) =>
+  `<img src="${c.url(b.cover.src)}" srcset="${c.srcset(b.cover)}" sizes="${sizes}" width="${b.cover.width}" height="${b.cover.height}" alt="${esc(b.cover.alt)}" ${attrs}>`;
+
+function heroStage(c) {
+  const shown = c.books.slice(0, 3);
+  const tallest = Math.max(...shown.map((b) => b.trim[1]));
+  return `<div class="stage" style="--total:${shown.reduce((n, b) => n + b.trim[0], 0)}">
+    ${shown.map((b) => `<a class="stand" href="#${b.id}" style="--w:${b.trim[0]}">
+      ${coverImg(c, b, `(min-width: 900px) ${b.trim[1] === tallest ? 320 : 230}px, 52vw`, 'fetchpriority="high"')}
+      <span class="podium">${b.trim[0]} × ${b.trim[1]} in</span>
+    </a>`).join('\n    ')}
+  </div>`;
+}
+
+function bookCard(c, b) {
+  return `<article class="book" id="${b.id}">
+      <div class="book-cover">${coverImg(c, b, '(min-width: 1100px) 230px, (min-width: 560px) 220px, 60vw', 'loading="lazy" decoding="async"')}</div>
+      <div class="book-text">
+        <h3>${esc(fullName(b))}</h3>
+        <p class="subtitle">${esc(b.subtitle)}</p>
+        <p class="tagline">${esc(b.tagline)}</p>
+        <p>${esc(b.description)}</p>
+        <p class="pill">${b.highlights.map((h) => `<span>${esc(h)}</span>`).join(' ')}</p>
+        <ul class="facts">${b.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+        <p class="actions">
+          <a class="btn primary" href="#peek-${b.id}">${esc(b.preview.button)}</a>${b.amazonUrl ? `
+          <a class="btn outline" href="${esc(b.amazonUrl)}" rel="noopener">View on Amazon<span class="sr">: ${esc(fullName(b))}</span></a>` : ''}
+        </p>
+      </div>
+    </article>`;
+}
+
+function previewBlock(c, b) {
+  const sizes = ['(min-width: 900px) 360px, 92vw', '(min-width: 900px) 250px, 30vw'];
+  return `<section class="peek-book" id="peek-${b.id}" aria-labelledby="peek-${b.id}-title">
+    <div class="peek-head">
+      <div>
+        <h3 id="peek-${b.id}-title">${esc(fullName(b))}</h3>
+        <p>${esc(b.preview.intro)}</p>
+      </div>
+    </div>
+    <div class="sets">
+    ${b.preview.sets.map((s) => `<figure class="set">
+      <figcaption><h4>${esc(s.theme)}</h4>${s.prompt ? `<p>${esc(s.prompt)}</p>` : ''}</figcaption>
+      <div class="pages">
+      ${s.images.map((img, i) => `<div class="leaf">${zoomable(c, img, { group: b.id, caption: `${s.theme} · ${img.caption}`, sizes: sizes[Math.min(i, 1)] })}
+      <p>${esc(img.caption)}</p></div>`).join('\n      ')}
+      </div>
+    </figure>`).join('\n    ')}
+    </div>
+  </section>`;
+}
+
+export const coloringPath = (p) => `/color/${p.slug}/`;
+
+function colorBand(c) {
+  const pages = c.books.flatMap((b) => b.coloring.map((p) => ({ b, p })));
+  if (!pages.length) return '';
+  return `
+<section class="band color-band" id="color" aria-labelledby="color-title">
+  <h2 id="color-title">Color online</h2>
+  <p>Pick a color and tap a shape to fill it in.</p>
+  <ul>
+    ${pages.map(({ b, p }) => `<li><a href="${c.url(coloringPath(p))}">
+      <img src="${c.url(p.src)}" srcset="${c.srcset(p)}" sizes="150px" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="lazy" decoding="async">
+      <span><strong>${esc(p.title)}</strong> From ${esc(shortName(b))}<span class="btn primary">Start coloring</span></span>
+    </a></li>`).join('\n    ')}
+  </ul>
+</section>`;
+}
+
+export function homePage(c) {
+  const { site, books } = c;
+  return layout(c, {
+    title: site.title, description: site.description, path: '/',
+    body: `<main>
+<header class="band hero">
+  <div class="hero-text">
+    <h1 class="logo">Fits That <span>Wow!</span></h1>
+    <p class="question">Which fit gets five stars?</p>
+    <p>${esc(site.intro)}</p>
+    <p class="actions"><a class="btn gold" href="#books">${booksTitle(c)}</a> <a class="btn ghost" href="#peek">Peek inside</a></p>
+  </div>
+  ${heroStage(c)}
+</header>
+
+<section class="band play" aria-labelledby="play-title">
+  <h2 id="play-title">How to play</h2>
+  <ol>
+    <li><h3>Meet the challenge.</h3><p>A fit is an outfit. See how each contestant takes on the same theme.</p></li>
+    <li><h3>Make it yours.</h3><p>Try a pattern, a patch or a designer logo.</p></li>
+    <li><h3>Give it stars.</h3><p>Color in one to five stars for each outfit. Which detail won you over?</p></li>
+  </ol>
+  <p class="belong">${star}<span><strong>Every body belongs on the runway!</strong> Give stars to the outfit, never to the person wearing it.</span></p>
+</section>
+
+<section class="band books" id="books" aria-labelledby="books-title">
+  <h2 id="books-title">${booksTitle(c)}</h2>
+  <div class="shelf">
+    ${books.map((b) => bookCard(c, b)).join('\n    ')}
+  </div>
+</section>
+
+<section class="band peek" id="peek" aria-labelledby="peek-title">
+  <h2 id="peek-title">Peek inside</h2>
+  ${books.map((b) => previewBlock(c, b)).join('\n  ')}
+</section>
+${colorBand(c)}
+</main>`,
+  });
+}
+
+// name, value. The first is the eraser: paper white.
+const PAINTS = [
+  ['White', '#FFFFFF'], ['Red', '#E3263A'], ['Coral', '#FF7A66'], ['Orange', '#FF9A2E'], ['Gold', '#FFDA47'], ['Pale yellow', '#FFF2A8'],
+  ['Lime', '#A8DC4B'], ['Green', '#2FA35B'], ['Mint', '#A9EBCB'], ['Turquoise', '#42E6E4'], ['Teal', '#0E8A94'], ['Sky blue', '#8FCBFF'],
+  ['Blue', '#2F6BE0'], ['Navy', '#263C86'], ['Lavender', '#CDB4F5'], ['Purple', '#8A44C8'], ['Magenta', '#E0148C'], ['Pink', '#FFB0D4'],
+  ['Light peach', '#FFE0C7'], ['Peach', '#F6C29A'], ['Tan', '#D99B68'], ['Brown', '#A8683C'], ['Deep brown', '#74432A'], ['Dark brown', '#4F2F24'],
+  ['Light gray', '#D5D3DB'], ['Gray', '#8C8896'], ['Charcoal', '#4A4553'],
+];
+
+// Sits second, under White on a phone, so it is in view without scrolling the row.
+const CUSTOM = `<label class="custom"><input type="radio" name="paint" value="#E0148C" aria-label="My own color"><input type="color" value="#e0148c" aria-label="Choose my own color"></label>
+      `;
+
+export function coloringPage(c, b, p, data) {
+  return layout(c, {
+    title: `Color ${p.title} | ${b.title}`,
+    description: `Color a page from ${fullName(b)} online. Pick a color and tap a shape to fill it in.`,
+    path: coloringPath(p),
+    script: '/assets/color.js',
+    body: `<main class="paint" data-picture="${esc(p.slug)}">
+  <div class="paint-bar">
+    <a href="${c.url('/#color')}" aria-label="Back to the homepage">←</a>
+    <h1>${esc(p.title)}</h1>
+    <button type="button" data-do="out" aria-label="Zoom out">−</button>
+    <button type="button" data-do="in" aria-label="Zoom in">+</button>
+  </div>
+  <div class="paint-pan">
+    <canvas width="${p.width}" height="${p.height}" tabindex="0" role="application" aria-label="Coloring page: ${esc(p.alt)}. Use the arrow keys to move and Enter to fill."></canvas>
+    <img class="paint-art" src="${data || c.url(p.src)}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}">
+  </div>
+  <div class="paint-tools">
+    <div class="paints" role="radiogroup" aria-label="Colors">
+      ${PAINTS.map(([name, hex], i) => `${i === 1 ? CUSTOM : ''}<label style="--c:${hex}"><input type="radio" name="paint" value="${hex}"${name === 'Turquoise' ? ' checked' : ''}><span class="sr">${name}</span></label>`).join('\n      ')}
+    </div>
+    <div class="paint-actions">
+      <button type="button" data-do="undo">Undo</button>
+      <button type="button" data-do="redo">Redo</button>
+      <button type="button" data-do="clear">Start over</button>
+      <button type="button" data-do="save" class="gold">Save</button>
+    </div>
+  </div>
+  <noscript><p class="band">Coloring online needs JavaScript. You can still <a href="${c.url(p.src)}">look at the page</a>.</p></noscript>
+</main>
+<dialog class="finished" aria-labelledby="finished-title">
+  <h2 id="finished-title">Your fit is ready!</h2>
+  <p>On a phone, press and hold the picture to save it.</p>
+  <img alt="Your colored picture">
+  <p class="actions">
+    <a class="btn primary" download="fits-that-wow-${esc(p.slug)}.png">Download</a>
+    <button type="button" class="btn outline" data-do="print">Print</button>
+    <button type="button" class="btn outline" data-do="close">Keep coloring</button>
+  </p>
+</dialog>`,
+  });
+}
+
+export function notFoundPage(c) {
+  return layout(c, {
+    title: `Page not found | ${c.books[0].title}`, description: 'This page is not on the runway.',
+    body: `<main><header class="band lost"><h1>This page is not on the runway</h1>
+  <p class="actions"><a class="btn gold" href="/">Go to the homepage</a></p></header></main>`,
+  });
+}
