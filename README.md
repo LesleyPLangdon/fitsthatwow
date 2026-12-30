@@ -29,18 +29,22 @@ The first three books stand on the homepage podium. Every book gets its own card
 
 ## Publish
 
-Publish only after Lesley approves.
+The finished site is in `dist/`, which is checked in. `npm test` rebuilds it, so run that and commit `dist/` with every change.
 
-1. Run `npm ci && npm test`. This leaves the finished site in `dist/`.
-2. Zip the contents of `dist/`, including the hidden `.htaccess` file.
-3. In Bluehost's File Manager, open the site's folder (usually `public_html`), upload the zip and extract it there, so that `index.html` sits directly in that folder.
-4. Delete the uploaded zip from the server.
+Publish only after Lesley approves:
 
-The SSL certificate must be on before you upload. The `.htaccess` file sends `http` and `www` visitors to https://fitsthatwow.com.
+1. Merge the change into `main`.
+2. In Bluehost's cPanel, open Git Version Control, then Manage, then Pull or Deploy.
+3. Click Update from Remote, then Deploy HEAD Commit.
+
+`.cpanel.yml` then copies `dist/` into `public_html`. Clone the repository to a folder outside `public_html`, so that the source files are not served. Files removed from `dist/` stay on the server until someone deletes them there.
+
+The `.htaccess` file sends `http` and `www` visitors to https://fitsthatwow.com, so the SSL certificate must stay on.
 
 ## Files
 
 - `site-data.json`: every book's text, images, links and sizes
 - `static/`: the supplied artwork
 - `src/`: page templates and the build
+- `dist/`: the finished site, made by the build
 - `assets/`: styles, page viewer, fonts and icon
