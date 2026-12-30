@@ -96,6 +96,7 @@
     act[k]();
   });
   box.addEventListener('close', () => {
+    if (box.open) return; // already reopened on another page
     document.documentElement.classList.remove('viewing');
     img.removeAttribute('src');
     opener?.focus();

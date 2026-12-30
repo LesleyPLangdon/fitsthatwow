@@ -29,12 +29,12 @@ The first three books stand on the homepage podium. Every book gets its own card
 
 ## Publish
 
-Publish only after Lesley approves. On any static host, connect this repository and set:
+Publish only after Lesley approves.
 
-- Build command: `npm ci && npm run build`
-- Folder to publish: `dist`
-
-Then, in the host's settings, add `fitsthatwow.com`, turn on HTTPS and redirect `www.fitsthatwow.com` to `fitsthatwow.com`.
+1. Run `npm ci && npm test`. This leaves the finished site in `dist/`.
+2. Zip the contents of `dist/`, including the hidden `.htaccess` file.
+3. In Bluehost's File Manager, open the site's folder (usually `public_html`), upload the zip and extract it there, so that `index.html` sits directly in that folder.
+4. Turn on the SSL certificate and Force HTTPS for `fitsthatwow.com`, and redirect `www.fitsthatwow.com` to it.
 
 ## Files
 
