@@ -2,6 +2,7 @@
 //   npm run build     -> dist/     root-relative paths, ready for the host
 //   npm run preview   -> preview/  relative paths, opens by double-clicking index.html
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -40,10 +41,15 @@ function linker(from) {
   };
 }
 
+// Browsers may keep an old script or stylesheet, which breaks a new page. The address changes with the content.
+const versions = Object.fromEntries(await Promise.all(['site.css', 'color.js', 'zoom.js'].map(async (f) =>
+  [`/assets/${f}`, createHash('sha256').update(await readFile(path.join(root, 'assets', f))).digest('hex').slice(0, 8)])));
+
 function context(from) {
   const url = linker(from);
+  const asset = (p) => url(p) + (preview ? '' : `?v=${versions[p]}`);
   const srcset = (img) => [...WIDTHS.filter((w) => w < img.width).map((w) => `${url(variant(img.src, w))} ${w}w`), `${url(img.src)} ${img.width}w`].join(', ');
-  return { site, books, url, srcset, preview };
+  return { site, books, url, asset, srcset, preview };
 }
 
 async function page(file, html) {
@@ -72,7 +78,12 @@ for (const { b, p } of colorings) {
   const at = coloringPath(p);
   // Browsers block reading pixels of image files opened from disk, so the preview embeds the picture.
   const data = preview && `data:image/webp;base64,${await readFile(path.join(root, 'static', p.src), 'base64')}`;
-  await page(at + 'index.html', coloringPage(context(at), b, p, data));
+  if (p.mask) {
+    const m = await sharp(path.join(root, 'static', p.mask)).metadata();
+    if (m.width !== p.width || m.height !== p.height) throw new Error(`${p.mask} must be the same size as ${p.src}`);
+  }
+  const mask = preview && p.mask && `data:image/png;base64,${await readFile(path.join(root, 'static', p.mask), 'base64')}`;
+  await page(at + 'index.html', coloringPage(context(at), b, p, data, mask));
 }
 
 if (!preview) {

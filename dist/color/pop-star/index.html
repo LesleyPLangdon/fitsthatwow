@@ -15,11 +15,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#32094E">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css">
-<script src="/assets/color.js" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=ad34c33d">
+<script src="/assets/color.js?v=d87c81ff" defer></script>
 </head>
 <body>
-<main class="paint" data-picture="pop-star">
+<main class="paint" data-picture="pop-star-tour">
   <div class="paint-bar">
     <a href="/#color" aria-label="Back to the homepage">←</a>
     <h1>Pop Star Tour</h1>
@@ -28,12 +28,12 @@
   </div>
   <div class="paint-pan">
     <canvas width="900" height="1165" tabindex="0" role="application" aria-label="Coloring page: A pop star singing in a sequin jacket, ruffled skirt and patterned leggings. Use the arrow keys to move and Enter to fill."></canvas>
-    <img class="paint-art" src="/original/pop-star.webp" width="900" height="1165" alt="A pop star singing in a sequin jacket, ruffled skirt and patterned leggings">
+    <img class="paint-art" src="/original/pop-star-tour.webp" width="900" height="1165" alt="A pop star singing in a sequin jacket, ruffled skirt and patterned leggings">
   </div>
   <div class="paint-tools">
     <div class="paints" role="radiogroup" aria-label="Colors">
       <label style="--c:#FFFFFF"><input type="radio" name="paint" value="#FFFFFF"><span class="sr">White</span></label>
-      <label class="custom"><input type="radio" name="paint" value="#E0148C" aria-label="My own color"><input type="color" value="#e0148c" aria-label="Choose my own color"></label>
+      <label class="custom"><input type="radio" name="paint" value="#E0148C" aria-label="My own color"></label>
       <label style="--c:#E3263A"><input type="radio" name="paint" value="#E3263A"><span class="sr">Red</span></label>
       <label style="--c:#FF7A66"><input type="radio" name="paint" value="#FF7A66"><span class="sr">Coral</span></label>
       <label style="--c:#FF9A2E"><input type="radio" name="paint" value="#FF9A2E"><span class="sr">Orange</span></label>
@@ -68,8 +68,13 @@
       <button type="button" data-do="save" class="gold">Save</button>
     </div>
   </div>
-  <noscript><p class="band">Coloring online needs JavaScript. You can still <a href="/original/pop-star.webp">look at the page</a>.</p></noscript>
+  <noscript><p class="band">Coloring online needs JavaScript. You can still <a href="/original/pop-star-tour.webp">look at the page</a>.</p></noscript>
 </main>
+<dialog class="mixer" aria-label="Mix your own color">
+  <div class="mix-square" tabindex="0" role="slider" aria-label="Strength and brightness" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+  <input type="range" min="0" max="359" value="324" aria-label="Color">
+  <p><span class="mix-now"></span><button type="button" class="btn primary" data-do="mixed">Use this color</button></p>
+</dialog>
 <dialog class="finished" aria-labelledby="finished-title">
   <h2 id="finished-title">Your fit is ready!</h2>
   <p>On a phone, press and hold the picture to save it.</p>
