@@ -182,7 +182,7 @@ export function coloringPage(c, b, p, data) {
     description: `Color a page from ${fullName(b)} online. Pick a color and tap a shape to fill it in.`,
     path: coloringPath(p),
     script: '/assets/color.js',
-    body: `<main class="paint" data-picture="${esc(p.slug)}">
+    body: `<main class="paint" data-picture="${esc(p.src.split('/').pop().replace('.webp', ''))}">
   <div class="paint-bar">
     <a href="${c.url('/#color')}" aria-label="Back to the homepage">←</a>
     <h1>${esc(p.title)}</h1>
