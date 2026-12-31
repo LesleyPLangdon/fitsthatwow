@@ -37,7 +37,7 @@ Publish only after Lesley approves:
 2. In Bluehost's cPanel, open Git Version Control, then Manage, then Pull or Deploy.
 3. Click Update from Remote, then Deploy HEAD Commit.
 
-`.cpanel.yml` then copies `dist/` into `public_html`. Clone the repository to a folder outside `public_html`, so that the source files are not served. Files removed from `dist/` stay on the server until someone deletes them there.
+`.cpanel.yml` then copies `dist/` into `public_html/website_6afaacae`, the folder Bluehost made for this domain. Clone the repository to a folder outside `public_html`, so that the source files are not served. Files removed from `dist/` stay on the server until someone deletes them there.
 
 The `.htaccess` file sends `http` and `www` visitors to https://fitsthatwow.com, so the SSL certificate must stay on.
 
