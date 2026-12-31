@@ -194,6 +194,13 @@ export function coloringPage(c, b, p, data, mask) {
     <img class="paint-art"${p.mask ? ` data-mask="${mask || c.url(p.mask)}"` : ''} src="${data || c.url(p.src)}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}">
   </div>
   <div class="paint-tools">
+    <p class="paint-note" role="status" hidden>This browser has no room to remember your coloring. Tap Save to keep it.</p>
+    <div class="paint-kit">
+      <button type="button" data-tool="fill" aria-label="Paint bucket" title="Paint bucket"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l8.500 8.500-7.200 7.200a2 2 0 0 1-2.800 0L3.800 14a2 2 0 0 1 0-2.800L11 4M4 12.500h13.500"/><path class="drop" d="M20.500 14.500c1.200 1.800 1.800 2.900 1.800 3.800a1.800 1.800 0 0 1-3.600 0c0-.9.600-2 1.800-3.800z"/></svg></button>
+      <button type="button" data-tool="brush" aria-label="Brush" title="Brush"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 3.500c-4 1.500-8.500 5.500-10.500 9l2 2c3.500-2 7.300-6.700 8.500-11z"/><path class="drop" d="M9 13.500c-2.200 0-3.300 1.500-3.500 3.200-.2 1.600-1.200 2.500-2.500 2.800 3.500 1.800 8.300.6 8.300-3.500z"/></svg></button>
+      ${['Small', 'Medium', 'Large'].map((n, i) => `<button type="button" class="for-brush" data-size="${i}" aria-label="${n} brush"><i></i></button>`).join('\n      ')}
+      <button type="button" class="for-brush" data-do="lines" title="Keep the brush inside the lines">In lines</button>
+    </div>
     <div class="paints" role="radiogroup" aria-label="Colors">
       ${PAINTS.map(([name, hex], i) => `${i === 1 ? CUSTOM : ''}<label style="--c:${hex}"><input type="radio" name="paint" value="${hex}"${name === 'Turquoise' ? ' checked' : ''}><span class="sr">${name}</span></label>`).join('\n      ')}
     </div>
