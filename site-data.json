@@ -7,6 +7,21 @@
     "year": 2026,
     "intro": "A magical forest. A pop star tour. A royal masquerade. Pick your colors, add your own details and decide which outfit takes the crown."
   },
+  "extras": [
+    {
+      "slug": "midnight-countdown",
+      "title": "Midnight Countdown",
+      "note": "A free fit for New Year’s",
+      "src": "/extras/midnight-countdown.webp",
+      "mask": "/extras/midnight-countdown-map.png",
+      "width": 1024,
+      "height": 1536,
+      "alt": "A girl in a fireworks dress and Happy New Year crown, holding a clock and a confetti popper",
+      "pdf": "/extras/Fits-That-Wow-Midnight-Countdown.pdf",
+      "description": "Ring in the New Year with a free fit! Color it online, or download the page to print.",
+      "social": "/extras/midnight-countdown-social.jpg"
+    }
+  ],
   "books": [
     {
       "id": "original",

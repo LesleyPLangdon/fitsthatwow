@@ -4,8 +4,10 @@ import path from 'node:path';
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
+import { coloringList } from '../src/pages.js';
 
-const { books } = JSON.parse(readFileSync('site-data.json', 'utf8'));
+const { books, extras } = JSON.parse(readFileSync('site-data.json', 'utf8'));
+const coloring = coloringList(extras, books);
 const read = (f) => readFileSync(f, 'utf8');
 const pagesIn = (dir) => readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => path.join(dir, f));
 
@@ -38,14 +40,14 @@ test('Amazon buttons appear only for books that have a link', () => {
 
 test('every coloring page is built and linked from the homepage', () => {
   const html = read('dist/index.html');
-  for (const p of books.flatMap((b) => b.coloring)) {
+  for (const p of coloring) {
     assert.ok(html.includes(`href="/color/${p.slug}/"`));
     assert.ok(read(`dist/color/${p.slug}/index.html`).includes(p.src));
   }
 });
 
 test('every color map is lossless and holds whole areas', async () => {
-  for (const p of books.flatMap((b) => b.coloring).filter((c) => c.mask)) {
+  for (const p of coloring.filter((c) => c.mask)) {
     assert.ok(read(`dist/color/${p.slug}/index.html`).includes(`data-mask="${p.mask}"`));
     const { data, info } = await sharp(path.join('dist', p.mask)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     const seen = new Set();
@@ -53,6 +55,16 @@ test('every color map is lossless and holds whole areas', async () => {
     seen.delete(0);
     // Numbers run 1, 2, 3... A blurred or resized map would add stray ones.
     assert.equal(Math.max(...seen), seen.size, p.mask);
+  }
+});
+
+test('a page with a download links its PDF and social picture', () => {
+  for (const p of extras) {
+    assert.ok(read('dist/index.html').includes(`href="${p.pdf}"`));
+    const html = read(`dist/color/${p.slug}/index.html`);
+    assert.ok(html.includes(`href="${p.pdf}"`) && html.includes(p.social + '"'));
+    assert.equal(readFileSync('dist' + p.pdf).subarray(0, 5).toString(), '%PDF-');
+    assert.ok(existsSync('dist' + p.social));
   }
 });
 
