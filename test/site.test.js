@@ -1,0 +1,44 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import test, { before } from 'node:test';
+import assert from 'node:assert/strict';
+
+const { books } = JSON.parse(readFileSync('site-data.json', 'utf8'));
+const read = (f) => readFileSync(f, 'utf8');
+const pagesIn = (dir) => readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => path.join(dir, f));
+
+before(() => {
+  execFileSync('node', ['src/build.js']);
+  execFileSync('node', ['src/build.js', '--preview']);
+});
+
+for (const dir of ['dist', 'preview']) {
+  test(`${dir}: every local link, image and anchor exists`, () => {
+    for (const page of pagesIn(dir)) {
+      const html = read(page);
+      const refs = [...html.matchAll(/ (?:href|src)="([^"]+)"/g)].map((m) => m[1])
+        .concat([...html.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(', ').map((s) => s.split(' ')[0])));
+      for (const ref of refs.filter((r) => !/^(https?|data):/.test(r))) {
+        const [p, hash] = ref.split('#');
+        let file = p === '' ? page : p.startsWith('/') ? path.join(dir, p) : path.join(path.dirname(page), p);
+        if (p.endsWith('/')) file = path.join(file, 'index.html');
+        assert.ok(existsSync(file), `${page}: ${ref}`);
+        if (hash) assert.match(read(file), new RegExp(`id="${hash}"`), `${page}: ${ref}`);
+      }
+    }
+  });
+}
+
+test('Amazon buttons appear only for books that have a link', () => {
+  const count = read('dist/index.html').split('View on Amazon').length - 1;
+  assert.equal(count, books.filter((b) => b.amazonUrl).length);
+});
+
+test('every coloring page is built and linked from the homepage', () => {
+  const html = read('dist/index.html');
+  for (const p of books.flatMap((b) => b.coloring)) {
+    assert.ok(html.includes(`href="/color/${p.slug}/"`));
+    assert.ok(read(`dist/color/${p.slug}/index.html`).includes(p.src));
+  }
+});

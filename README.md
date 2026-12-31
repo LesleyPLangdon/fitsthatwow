@@ -1,1 +1,50 @@
-# fitsthatwow
+# Fits That Wow!
+
+The website for the Fits That Wow! fashion coloring book, at https://fitsthatwow.com. It is a static site: no server, database, tracking or accounts.
+
+## See it on your computer
+
+Needs [Node.js](https://nodejs.org) 20 or newer.
+
+```
+npm ci
+npm run preview
+```
+
+Then open `preview/index.html` in a browser. `npm test` builds the site and checks links and purchase buttons.
+
+## Add an Amazon link
+
+In `site-data.json`, replace `null` with the full link: `"amazonUrl": "https://www.amazon.com/dp/..."`. The **View on Amazon** button stays hidden while the value is `null`.
+
+## Add a book
+
+1. Put its images in a new folder under `static/`, as `.webp` files.
+2. In `site-data.json`, copy a whole book entry to the end of `books` and change its text, image paths and image sizes. `id` must be new, in lowercase with hyphens.
+3. Run `npm test`. The build stops with a message if an image is missing or a size is wrong.
+
+To offer a page for online coloring, add it to that book's `coloring` list with a `slug`, `title`, image path, size and `alt` text, or leave the list empty as `[]`. Art with closed, dark outlines works best, since a gap in a line lets color run through. Anything on the site can be copied, so use only pages you are happy to give away, at screen size (about 900 pixels wide).
+
+The first three books stand on the homepage podium. Every book gets its own card and sample pages.
+
+## Publish
+
+The finished site is in `dist/`, which is checked in. `npm test` rebuilds it, so run that and commit `dist/` with every change.
+
+Publish only after Lesley approves:
+
+1. Merge the change into `main`.
+2. In Bluehost's cPanel, open Git Version Control, then Manage, then Pull or Deploy.
+3. Click Update from Remote, then Deploy HEAD Commit.
+
+`.cpanel.yml` then copies `dist/` into `public_html`. Clone the repository to a folder outside `public_html`, so that the source files are not served. Files removed from `dist/` stay on the server until someone deletes them there.
+
+The `.htaccess` file sends `http` and `www` visitors to https://fitsthatwow.com, so the SSL certificate must stay on.
+
+## Files
+
+- `site-data.json`: every book's text, images, links and sizes
+- `static/`: the supplied artwork
+- `src/`: page templates and the build
+- `dist/`: the finished site, made by the build
+- `assets/`: styles, page viewer, fonts and icon

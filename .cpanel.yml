@@ -1,0 +1,6 @@
+---
+# Runs in Bluehost's cPanel when you click Deploy HEAD Commit.
+# Copies only the finished site, and only into a folder that already holds it.
+deployment:
+  tasks:
+    - grep -q "Fits That Wow" $HOME/public_html/index.html && /bin/cp -R dist/. $HOME/public_html/

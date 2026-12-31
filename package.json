@@ -1,0 +1,16 @@
+{
+  "name": "fitsthatwow",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node src/build.js",
+    "preview": "node src/build.js --preview",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}
