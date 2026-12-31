@@ -165,7 +165,19 @@ a{color:inherit}
 .paints label:has(:focus-visible)::before{outline:3px solid var(--gold);outline-offset:-1px}
 .paints .custom::before{width:26px;height:26px;border:7px solid transparent;background:linear-gradient(var(--c,#E0148C),var(--c,#E0148C)) padding-box,conic-gradient(#E3263A,#FFDA47,#2FA35B,#42E6E4,#2F6BE0,#E0148C,#E3263A) border-box}
 .paints .custom:has(:checked)::before{width:30px;height:30px;border:7px solid transparent;outline:3px solid #fff;outline-offset:-1px}
+.paint-kit{display:flex;flex-wrap:wrap;gap:5px;padding:0 10px 4px}
+.paint .paint-kit button[aria-pressed=true]{background:#fff;color:var(--plum)}
+.paint-kit svg{width:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.paint-kit .drop{fill:currentColor}
+.paint-kit i{display:block;width:20px;height:20px;border-radius:50%;background:currentColor}
+.paint-kit [data-size]{min-width:42px;padding:0}
+.paint-kit [data-size="0"] i{width:7px;height:7px}
+.paint-kit [data-size="1"] i{width:13px;height:13px}
+.paint-kit [data-do=lines]{padding:0 12px;white-space:nowrap}
+.paint:not(.brushing) .for-brush{visibility:hidden}
+.paint-note{margin:0 10px 6px;font-weight:700}
 .paint,.paint *{touch-action:pan-x pan-y}
+.paint.brushing canvas{touch-action:none}
 .mixer{width:min(100vw,420px);max-width:none;margin:auto auto 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;background:#fff;touch-action:none}
 .mixer::backdrop{background:#1d033055}
 .mix-square{position:relative;height:min(200px,38vh);border-radius:12px;background:linear-gradient(#0000,#000),linear-gradient(90deg,#fff,var(--hue));cursor:crosshair;touch-action:none}
