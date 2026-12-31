@@ -107,14 +107,6 @@
           "width": 1024,
           "height": 1536,
           "alt": "A dancer in a unicorn headband, layered skirt and star tights"
-        },
-        {
-          "slug": "pop-star",
-          "title": "Pop Star Tour",
-          "src": "/original/pop-star-tour.webp",
-          "width": 900,
-          "height": 1165,
-          "alt": "A pop star singing in a sequin jacket, ruffled skirt and patterned leggings"
         }
       ]
     }

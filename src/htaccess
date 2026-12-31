@@ -6,6 +6,8 @@ ErrorDocument 404 /404.html
 RewriteEngine On
 # Leave certificate renewal checks alone.
 RewriteRule ^\.well-known/ - [L]
+# Pop Star Tour was taken down. Deploying does not delete its old files, so send visitors to the other pages.
+RewriteRule ^(color/pop-star|original/pop-star) https://fitsthatwow.com/#color [R=302,NE,L]
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://fitsthatwow.com%{REQUEST_URI} [R=301,L]
