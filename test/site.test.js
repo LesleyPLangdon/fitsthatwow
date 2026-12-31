@@ -55,3 +55,11 @@ test('every color map is lossless and holds whole areas', async () => {
     assert.equal(Math.max(...seen), seen.size, p.mask);
   }
 });
+
+test('the install manifest lists icons that exist at the size it says', async () => {
+  const m = JSON.parse(readFileSync('dist/site.webmanifest', 'utf8'));
+  for (const i of m.icons) {
+    const { width, height } = await sharp('dist' + i.src).metadata();
+    assert.equal(`${width}x${height}`, i.sizes);
+  }
+});

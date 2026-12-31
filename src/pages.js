@@ -24,7 +24,10 @@ function layout(c, { title, description, path, body, script = '/assets/zoom.js' 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">${c.preview ? '\n<meta name="claude:search" content="Preview of a book website for fashion coloring books. Open sample pages full screen and color a page online. Plum, magenta and gold like the covers.">' : ''}${c.preview || !path ? '\n<meta name="robots" content="noindex">' : ''}${canonical}
 <meta name="theme-color" content="#32094E">
-<link rel="icon" href="${url('/assets/favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="${url('/assets/icons/favicon-48.png')}" sizes="48x48" type="image/png">
+<link rel="icon" href="${url('/assets/icons/favicon-96.png')}" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="${url('/assets/icons/icon-180.png')}">
+<meta name="apple-mobile-web-app-title" content="Fits That Wow!">${c.preview ? '' : '\n<link rel="manifest" href="/site.webmanifest">'}
 <link rel="stylesheet" href="${c.asset('/assets/site.css')}">
 <script src="${c.asset(script)}" defer></script>
 </head>

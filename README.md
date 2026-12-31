@@ -49,4 +49,4 @@ The `.htaccess` file sends `http` and `www` visitors to https://fitsthatwow.com,
 - `static/`: the supplied artwork
 - `src/`: page templates and the build
 - `dist/`: the finished site, made by the build
-- `assets/`: styles, page viewer, fonts and icon
+- `assets/`: styles, page viewer, fonts and icons. `assets/icons/` has the browser tab icons and the ones for people who add the site to their phone or computer; `static/site.webmanifest` lists those
