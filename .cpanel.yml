@@ -3,4 +3,4 @@
 # Copies only the finished site, and only into a folder that already holds it.
 deployment:
   tasks:
-    - grep -q "Fits That Wow" $HOME/public_html/index.html && /bin/cp -R dist/. $HOME/public_html/
+    - grep -q "Fits That Wow" $HOME/public_html/website_6afaacae/index.html && /bin/cp -R dist/. $HOME/public_html/website_6afaacae/
