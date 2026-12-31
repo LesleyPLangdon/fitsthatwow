@@ -5,7 +5,7 @@ const fullName = (b) => (b.edition ? `${b.title} ${b.edition}` : b.title);
 const shortName = (b) => b.edition ?? b.title;
 const star = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z"/></svg>';
 
-function layout(c, { title, description, path, body, script = '/assets/zoom.js' }) {
+function layout(c, { title, description, path, body, script = '/assets/zoom.js', image = '/assets/social-cover.jpg', imageAlt = c.books[0].cover.alt }) {
   const { site, url } = c;
   const canonical = path ? `
 <link rel="canonical" href="${site.url}${path}">
@@ -13,8 +13,8 @@ function layout(c, { title, description, path, body, script = '/assets/zoom.js' 
 <meta property="og:url" content="${site.url}${path}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${site.url}/assets/social-cover.jpg">
-<meta property="og:image:alt" content="${esc(c.books[0].cover.alt)}">
+<meta property="og:image" content="${site.url}${image}">
+<meta property="og:image:alt" content="${esc(imageAlt)}">
 <meta name="twitter:card" content="summary_large_image">` : '';
   return `<!DOCTYPE html>
 <html lang="en">
@@ -37,7 +37,7 @@ ${body}
   <nav aria-label="Footer">
     <a href="${url('/#books')}">${booksTitle(c)}</a>
     <a href="${url('/#peek')}">Peek inside</a>
-    ${c.books.some((b) => b.coloring.length) ? `<a href="${url('/#color')}">Color online</a>` : ''}
+    ${c.coloring.length ? `<a href="${url('/#color')}">Color online</a>` : ''}
   </nav>
   <p>© ${site.year} ${esc(site.author)}. All rights reserved.</p>
 </footer>
@@ -109,18 +109,22 @@ function previewBlock(c, b) {
 
 export const coloringPath = (p) => `/color/${p.slug}/`;
 
+/** Every page to color: the extras, such as a holiday fit, then the pages from the books. */
+export const coloringList = (extras, books) => [...extras, ...books.flatMap((b) => b.coloring.map((p) => ({
+  ...p, note: `From ${shortName(b)}`, description: `Color a page from ${fullName(b)} online. Pick a color and tap a shape to fill it in.`,
+})))];
+
 function colorBand(c) {
-  const pages = c.books.flatMap((b) => b.coloring.map((p) => ({ b, p })));
-  if (!pages.length) return '';
+  if (!c.coloring.length) return '';
   return `
 <section class="band color-band" id="color" aria-labelledby="color-title">
   <h2 id="color-title">Color online</h2>
   <p>Pick a color and tap a shape to fill it in.</p>
   <ul>
-    ${pages.map(({ b, p }) => `<li><a href="${c.url(coloringPath(p))}">
+    ${c.coloring.map((p) => `<li><a href="${c.url(coloringPath(p))}">
       <img src="${c.url(p.src)}" srcset="${c.srcset(p)}" sizes="150px" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="lazy" decoding="async">
-      <span><strong>${esc(p.title)}</strong> From ${esc(shortName(b))}<span class="btn primary">Start coloring</span></span>
-    </a></li>`).join('\n    ')}
+      <span><strong>${esc(p.title)}</strong> ${esc(p.note)}<span class="btn primary">Start coloring</span></span>
+    </a>${p.pdf ? `<a class="btn outline" href="${c.url(p.pdf)}">Download the PDF<span class="sr">: ${esc(p.title)}</span></a>` : ''}</li>`).join('\n    ')}
   </ul>
 </section>`;
 }
@@ -179,16 +183,18 @@ const PAINTS = [
 const CUSTOM = `<label class="custom"><input type="radio" name="paint" value="#E0148C" aria-label="My own color"></label>
       `;
 
-export function coloringPage(c, b, p, data, mask) {
+export function coloringPage(c, p, data, mask) {
   return layout(c, {
-    title: `Color ${p.title} | ${b.title}`,
-    description: `Color a page from ${fullName(b)} online. Pick a color and tap a shape to fill it in.`,
+    title: `Color ${p.title} | ${c.books[0].title}`,
+    description: p.description,
+    ...(p.social && { image: p.social, imageAlt: p.alt }),
     path: coloringPath(p),
     script: '/assets/color.js',
     body: `<main class="paint" data-picture="${esc(p.src.split('/').pop().replace('.webp', ''))}">
   <div class="paint-bar">
     <a href="${c.url('/#color')}" aria-label="Back to the homepage">←</a>
-    <h1>${esc(p.title)}</h1>
+    <h1>${esc(p.title)}</h1>${p.pdf ? `
+    <a class="pdf" href="${c.url(p.pdf)}" aria-label="Download the PDF to print">PDF</a>` : ''}
     <button type="button" data-do="out" aria-label="Zoom out">−</button>
     <button type="button" data-do="in" aria-label="Zoom in">+</button>
   </div>

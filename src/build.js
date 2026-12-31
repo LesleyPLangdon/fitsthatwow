@@ -6,13 +6,14 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { coloringPage, coloringPath, homePage, notFoundPage } from './pages.js';
+import { coloringList, coloringPage, coloringPath, homePage, notFoundPage } from './pages.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const preview = process.argv.includes('--preview');
 const out = path.join(root, preview ? 'preview' : 'dist');
-const { site, books } = JSON.parse(await readFile(path.join(root, 'site-data.json'), 'utf8'));
+const { site, books, extras } = JSON.parse(await readFile(path.join(root, 'site-data.json'), 'utf8'));
 
+const coloring = coloringList(extras, books); // the extras come first
 const WIDTHS = [360, 640];
 const variant = (src, w) => src.replace(/\.webp$/, `-${w}.webp`);
 
@@ -28,7 +29,7 @@ function check() {
   }
 }
 
-const imagesOf = (b) => [b.cover, ...b.preview.sets.flatMap((s) => s.images), ...b.coloring];
+const imagesOf = (b) => [b.cover, ...b.preview.sets.flatMap((s) => s.images)];
 
 // Every path in the templates starts at the site root; the preview rewrites them.
 function linker(from) {
@@ -49,7 +50,7 @@ function context(from) {
   const url = linker(from);
   const asset = (p) => url(p) + (preview ? '' : `?v=${versions[p]}`);
   const srcset = (img) => [...WIDTHS.filter((w) => w < img.width).map((w) => `${url(variant(img.src, w))} ${w}w`), `${url(img.src)} ${img.width}w`].join(', ');
-  return { site, books, url, asset, srcset, preview };
+  return { site, books, coloring, url, asset, srcset, preview };
 }
 
 async function page(file, html) {
@@ -63,7 +64,7 @@ await rm(out, { recursive: true, force: true });
 await cp(path.join(root, 'static'), out, { recursive: true });
 await cp(path.join(root, 'assets'), path.join(out, 'assets'), { recursive: true });
 
-for (const img of books.flatMap(imagesOf)) {
+for (const img of [...books.flatMap(imagesOf), ...coloring]) {
   const src = path.join(root, 'static', img.src);
   const { width, height } = await sharp(src).metadata();
   if (width !== img.width || height !== img.height) throw new Error(`${img.src} is ${width}×${height}, site-data.json says ${img.width}×${img.height}`);
@@ -73,8 +74,7 @@ for (const img of books.flatMap(imagesOf)) {
 await sharp(path.join(root, 'static', books[0].cover.src)).jpeg({ quality: 86 }).toFile(path.join(out, 'assets/social-cover.jpg'));
 
 await page('index.html', homePage(context('/')));
-const colorings = books.flatMap((b) => b.coloring.map((p) => ({ b, p })));
-for (const { b, p } of colorings) {
+for (const p of coloring) {
   const at = coloringPath(p);
   // Browsers block reading pixels of image files opened from disk, so the preview embeds the picture.
   const data = preview && `data:image/webp;base64,${await readFile(path.join(root, 'static', p.src), 'base64')}`;
@@ -83,12 +83,12 @@ for (const { b, p } of colorings) {
     if (m.width !== p.width || m.height !== p.height) throw new Error(`${p.mask} must be the same size as ${p.src}`);
   }
   const mask = preview && p.mask && `data:image/png;base64,${await readFile(path.join(root, 'static', p.mask), 'base64')}`;
-  await page(at + 'index.html', coloringPage(context(at), b, p, data, mask));
+  await page(at + 'index.html', coloringPage(context(at), p, data, mask));
 }
 
 if (!preview) {
   await page('404.html', notFoundPage(context('/')));
-  const urls = ['/', ...colorings.map(({ p }) => coloringPath(p))];
+  const urls = ['/', ...coloring.map(coloringPath)];
   await page('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${site.url}${u}</loc></url>`).join('')}</urlset>\n`);
   await cp(path.join(root, 'src/htaccess'), path.join(out, '.htaccess')); // for Apache hosts such as Bluehost
   await page('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);

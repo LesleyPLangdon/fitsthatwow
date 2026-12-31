@@ -29,6 +29,10 @@ A page can also have a `mask`: a hidden PNG of the same size that says where eac
 
 The first three books stand on the homepage podium. Every book gets its own card and sample pages.
 
+## Add a holiday fit
+
+Pages that belong to no book go in `extras` in `site-data.json`. They come first under Color online. Each has the same picture and `mask` as above, plus a `note`, a `description`, a `pdf` to download and a `social` picture (1200 × 630) that shows when someone shares the link. Their files are in `static/extras/`.
+
 ## Publish
 
 The finished site is in `dist/`, which is checked in. `npm test` rebuilds it, so run that and commit `dist/` with every change.
