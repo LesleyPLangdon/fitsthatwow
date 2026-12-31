@@ -149,7 +149,7 @@ a{color:inherit}
 .paint button:disabled{opacity:.4;cursor:default}
 .paint button.gold{border-color:var(--gold);background:var(--gold);color:var(--plum)}
 .paint-pan{position:relative;display:flex;overflow:auto;background:#fff}
-.paint-pan canvas{display:none;flex:none;margin:auto;cursor:crosshair;touch-action:manipulation}
+.paint-pan canvas{display:none;flex:none;margin:auto;cursor:crosshair}
 .paint-pan canvas:focus-visible{outline:3px solid var(--magenta);outline-offset:-3px}
 .paint-art{width:auto;max-height:100%;margin:auto}
 .ready canvas{display:block}
@@ -165,7 +165,17 @@ a{color:inherit}
 .paints label:has(:focus-visible)::before{outline:3px solid var(--gold);outline-offset:-1px}
 .paints .custom::before{width:26px;height:26px;border:7px solid transparent;background:linear-gradient(var(--c,#E0148C),var(--c,#E0148C)) padding-box,conic-gradient(#E3263A,#FFDA47,#2FA35B,#42E6E4,#2F6BE0,#E0148C,#E3263A) border-box}
 .paints .custom:has(:checked)::before{width:30px;height:30px;border:7px solid transparent;outline:3px solid #fff;outline-offset:-1px}
-.custom [type=radio]{pointer-events:none}
+.paint,.paint *{touch-action:pan-x pan-y}
+.mixer{width:min(100vw,420px);max-width:none;margin:auto auto 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;background:#fff;touch-action:none}
+.mixer::backdrop{background:#1d033055}
+.mix-square{position:relative;height:min(200px,38vh);border-radius:12px;background:linear-gradient(#0000,#000),linear-gradient(90deg,#fff,var(--hue));cursor:crosshair;touch-action:none}
+.mix-square span{position:absolute;left:var(--x);top:var(--y);width:28px;height:28px;margin:-14px 0 0 -14px;border:3px solid #fff;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--plum);pointer-events:none}
+.mixer [type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:32px;margin:18px 0;border-radius:16px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red);cursor:pointer;touch-action:none}
+.mixer [type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border:4px solid #fff;border-radius:50%;background:var(--hue);box-shadow:0 0 0 2px var(--plum)}
+.mixer [type=range]::-moz-range-thumb{width:30px;height:30px;border:4px solid #fff;border-radius:50%;background:var(--hue);box-shadow:0 0 0 2px var(--plum)}
+.mixer :focus-visible{outline:3px solid var(--magenta);outline-offset:3px}
+.mixer p{display:flex;gap:12px;align-items:stretch}
+.mix-now{flex:1;border-radius:14px;background:var(--c);border:2px solid var(--line)}
 .paint-actions{display:flex;gap:8px;padding:8px 10px 0}
 .paint-actions button{flex:1 1 auto}
 .finished{width:min(94vw,460px);padding:20px;border:0;border-radius:22px;color:var(--ink);text-align:center}
@@ -180,6 +190,7 @@ a{color:inherit}
   .paint-bar{grid-column:1/-1;padding:10px 20px}
   .paint-tools{overflow-y:auto;padding:16px}
   .paints{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(5,1fr);grid-auto-rows:50px;overflow:visible}
+  .mixer{margin:auto 24px 24px auto;border-radius:22px;width:360px}
   .paint-actions{flex-wrap:wrap;margin-top:12px}
   .paint-actions button{flex-basis:40%}
 }

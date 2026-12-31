@@ -25,6 +25,8 @@ In `site-data.json`, replace `null` with the full link: `"amazonUrl": "https://w
 
 To offer a page for online coloring, add it to that book's `coloring` list with a `slug`, `title`, image path, size and `alt` text, or leave the list empty as `[]`. Art with closed, dark outlines works best, since a gap in a line lets color run through. If you change a picture that is already on the site, give the file a new name: saved coloring belongs to the file, and browsers keep the old picture for a while. Anything on the site can be copied, so use only pages you are happy to give away, at screen size (about 900 pixels wide).
 
+A page can also have a `mask`: a hidden PNG of the same size that says where each color goes, so nothing leaks through gaps. Each area has its own number, stored as red × 65536 + green × 256 + blue. 0 cannot be colored, such as the background and the whites of the eyes. Never resize the mask or save it as JPEG or WebP.
+
 The first three books stand on the homepage podium. Every book gets its own card and sample pages.
 
 ## Publish

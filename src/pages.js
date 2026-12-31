@@ -25,8 +25,8 @@ function layout(c, { title, description, path, body, script = '/assets/zoom.js' 
 <meta name="description" content="${esc(description)}">${c.preview ? '\n<meta name="claude:search" content="Preview of a book website for fashion coloring books. Open sample pages full screen and color a page online. Plum, magenta and gold like the covers.">' : ''}${c.preview || !path ? '\n<meta name="robots" content="noindex">' : ''}${canonical}
 <meta name="theme-color" content="#32094E">
 <link rel="icon" href="${url('/assets/favicon.svg')}" type="image/svg+xml">
-<link rel="stylesheet" href="${url('/assets/site.css')}">
-<script src="${url(script)}" defer></script>
+<link rel="stylesheet" href="${c.asset('/assets/site.css')}">
+<script src="${c.asset(script)}" defer></script>
 </head>
 <body>
 ${body}
@@ -173,10 +173,10 @@ const PAINTS = [
 ];
 
 // Sits second, under White on a phone, so it is in view without scrolling the row.
-const CUSTOM = `<label class="custom"><input type="radio" name="paint" value="#E0148C" aria-label="My own color"><input type="color" value="#e0148c" aria-label="Choose my own color"></label>
+const CUSTOM = `<label class="custom"><input type="radio" name="paint" value="#E0148C" aria-label="My own color"></label>
       `;
 
-export function coloringPage(c, b, p, data) {
+export function coloringPage(c, b, p, data, mask) {
   return layout(c, {
     title: `Color ${p.title} | ${b.title}`,
     description: `Color a page from ${fullName(b)} online. Pick a color and tap a shape to fill it in.`,
@@ -191,7 +191,7 @@ export function coloringPage(c, b, p, data) {
   </div>
   <div class="paint-pan">
     <canvas width="${p.width}" height="${p.height}" tabindex="0" role="application" aria-label="Coloring page: ${esc(p.alt)}. Use the arrow keys to move and Enter to fill."></canvas>
-    <img class="paint-art" src="${data || c.url(p.src)}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}">
+    <img class="paint-art"${p.mask ? ` data-mask="${mask || c.url(p.mask)}"` : ''} src="${data || c.url(p.src)}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}">
   </div>
   <div class="paint-tools">
     <div class="paints" role="radiogroup" aria-label="Colors">
@@ -206,6 +206,11 @@ export function coloringPage(c, b, p, data) {
   </div>
   <noscript><p class="band">Coloring online needs JavaScript. You can still <a href="${c.url(p.src)}">look at the page</a>.</p></noscript>
 </main>
+<dialog class="mixer" aria-label="Mix your own color">
+  <div class="mix-square" tabindex="0" role="slider" aria-label="Strength and brightness" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+  <input type="range" min="0" max="359" value="324" aria-label="Color">
+  <p><span class="mix-now"></span><button type="button" class="btn primary" data-do="mixed">Use this color</button></p>
+</dialog>
 <dialog class="finished" aria-labelledby="finished-title">
   <h2 id="finished-title">Your fit is ready!</h2>
   <p>On a phone, press and hold the picture to save it.</p>

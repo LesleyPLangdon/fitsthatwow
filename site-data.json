@@ -82,6 +82,33 @@
       },
       "coloring": [
         {
+          "slug": "slumber-party",
+          "title": "Slumber Party",
+          "src": "/original/slumber-party.webp",
+          "mask": "/original/slumber-party-map.png",
+          "width": 1024,
+          "height": 1536,
+          "alt": "A girl waving in a spotted dinosaur onesie"
+        },
+        {
+          "slug": "retro-remix",
+          "title": "Retro Remix",
+          "src": "/original/retro-remix.webp",
+          "mask": "/original/retro-remix-map.png",
+          "width": 1024,
+          "height": 1536,
+          "alt": "A girl in wavy sleeves and flared jeans making a peace sign"
+        },
+        {
+          "slug": "mythical-creatures",
+          "title": "Mythical Creatures",
+          "src": "/original/mythical-creatures.webp",
+          "mask": "/original/mythical-creatures-map.png",
+          "width": 1024,
+          "height": 1536,
+          "alt": "A dancer in a unicorn headband, layered skirt and star tights"
+        },
+        {
           "slug": "pop-star",
           "title": "Pop Star Tour",
           "src": "/original/pop-star-tour.webp",
