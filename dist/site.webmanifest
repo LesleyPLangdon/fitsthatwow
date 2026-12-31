@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Fits That Wow!",
+  "short_name": "Fits That Wow!",
+  "description": "Fashion coloring books, with pages to color online.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#32094E",
+  "theme_color": "#32094E",
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
