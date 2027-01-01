@@ -33,6 +33,10 @@ The first three books stand on the homepage podium. Every book gets its own card
 
 Pages that belong to no book go in `extras` in `site-data.json`. They come first under Color online. Each has the same picture and `mask` as above, plus a `note`, a `description`, a `pdf` to download and a `social` picture (1200 × 630) that shows when someone shares the link. Their files are in `static/extras/`.
 
+## Timed fits
+
+`/daily/` shows fits that unlock on set dates, at midnight New York time. The server decides what is open (`src/daily/`, PHP), and the homepage links to the page only while a fit is open. The art and dates are not in this repository. They are in a folder called `daily-private` in the Bluehost home folder, beside `public_html` and never inside it, so nobody can open a fit early. A fit stays open to color until the end of the next month; its page to print is there on its day only.
+
 ## Publish
 
 The finished site is in `dist/`, which is checked in. `npm test` rebuilds it, so run that and commit `dist/` with every change.

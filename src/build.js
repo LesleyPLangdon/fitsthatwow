@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { coloringList, coloringPage, coloringPath, homePage, notFoundPage } from './pages.js';
+import { coloringList, coloringPage, coloringPath, dailyColorPage, dailyPage, homePage, notFoundPage } from './pages.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const preview = process.argv.includes('--preview');
@@ -43,7 +43,7 @@ function linker(from) {
 }
 
 // Browsers may keep an old script or stylesheet, which breaks a new page. The address changes with the content.
-const versions = Object.fromEntries(await Promise.all(['site.css', 'color.js', 'zoom.js'].map(async (f) =>
+const versions = Object.fromEntries(await Promise.all(['site.css', 'color.js', 'zoom.js', 'daily.js', 'today.js'].map(async (f) =>
   [`/assets/${f}`, createHash('sha256').update(await readFile(path.join(root, 'assets', f))).digest('hex').slice(0, 8)])));
 
 function context(from) {
@@ -85,6 +85,10 @@ for (const p of coloring) {
   const mask = preview && p.mask && `data:image/png;base64,${await readFile(path.join(root, 'static', p.mask), 'base64')}`;
   await page(at + 'index.html', coloringPage(context(at), p, data, mask));
 }
+
+await page('daily/index.html', dailyPage(context('/daily/')));
+await page('daily/color/index.html', dailyColorPage(context('/daily/color/')));
+if (!preview) await cp(path.join(root, 'src/daily'), path.join(out, 'daily'), { recursive: true });
 
 if (!preview) {
   await page('404.html', notFoundPage(context('/')));
