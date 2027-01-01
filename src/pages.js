@@ -129,6 +129,13 @@ function colorBand(c) {
 </section>`;
 }
 
+// Hidden until assets/today.js hears from the server that a timed fit is open.
+const todayBand = (c) => `<section class="band today-band" data-today="${c.url('/daily/').replace(/index\.html$/, '')}" aria-labelledby="today-title" hidden>
+  <div><h2 id="today-title"></h2><p></p></div>
+  <a class="btn primary" href="${c.url('/daily/')}">See it</a>
+  <script src="${c.asset('/assets/today.js')}" defer></script>
+</section>`;
+
 export function homePage(c) {
   const { site, books } = c;
   return layout(c, {
@@ -143,6 +150,7 @@ export function homePage(c) {
   </div>
   ${heroStage(c)}
 </header>
+${todayBand(c)}
 
 <section class="band play" aria-labelledby="play-title">
   <h2 id="play-title">How to play</h2>
@@ -246,4 +254,52 @@ export function notFoundPage(c) {
     body: `<main><header class="band lost"><h1>This page is not on the runway</h1>
   <p class="actions"><a class="btn gold" href="/">Go to the homepage</a></p></header></main>`,
   });
+}
+
+// The daily fit. The pages are empty frames: assets/daily.js fills them with what the server says is unlocked.
+export function dailyPage(c) {
+  return layout(c, {
+    title: 'Today’s fit | Fits That Wow!', description: 'Special fits to color online, each with a different page to print on its day.',
+    path: '/daily/', script: '/assets/daily.js',
+    body: `<main data-daily="${c.url('/daily/').replace(/index\.html$/, '')}" data-page="${c.url('/daily/color/')}">
+<section class="band daily-band" aria-labelledby="daily-title">
+  <div>
+    <p><a href="${c.url('/')}">Fits That Wow!</a></p>
+    <h1 id="daily-title">Today’s fit</h1>
+    <div class="is-today">
+      <p class="today-date"></p>
+      <p class="today-look"></p>
+      <p class="today-theme"></p>
+      <p class="actions"><a class="btn primary today-color" href="#">Color it online</a></p>
+      <p class="today-until"></p>
+      <div class="today-extra">
+        <h2>Today’s download</h2>
+        <p class="print-title"></p>
+        <p>A different page to print and color on paper. Here today only.</p>
+        <p><a class="btn outline today-print" href="#" download>Download PDF</a></p>
+      </div>
+    </div>
+    <p class="is-quiet"></p>
+    <p class="is-failed">Today’s fit did not load. Please refresh the page.</p>
+    <noscript><p>Today’s fit needs JavaScript.</p></noscript>
+  </div>
+  <a class="today-art is-today" href="#" aria-label="Color today’s fit"></a>
+</section>
+<section class="band past" aria-labelledby="past-title" hidden>
+  <h2 id="past-title">More fits to color</h2>
+    <div class="past-months"></div>
+</section>
+</main>`,
+  });
+}
+
+export function dailyColorPage(c) {
+  const p = { title: 'Today’s fit', src: '/daily/fit.webp', slug: 'daily', width: 1024, height: 1536, alt: 'Today’s fit' };
+  return coloringPage(c, p)
+    .replace(/<link rel="canonical"[\s\S]*?summary_large_image">/, '<meta name="robots" content="noindex">')
+    .replace(c.asset('/assets/color.js'), c.asset('/assets/daily.js'))
+    .replace('<main class="paint"', `<main class="paint" data-daily="${c.url('/daily/').replace(/index\.html$/, '')}" data-home="${c.url('/daily/')}" data-color="${c.asset('/assets/color.js')}"`)
+    .replace(`href="${c.url('/#color')}" aria-label="Back to the homepage"`, `href="${c.url('/daily/')}" aria-label="Back to today’s fit"`)
+    .replace(` src="${c.url(p.src)}"`, '')
+    .replace(/ You can still <a[^]*?<\/a>\./, '');
 }
